@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Smart Login Lockout Demo</title>
+    <script src="loginSystem.js"></script>
+</head>
+<body>
+    <h2>Login Demo</h2>
+    <div>
+        <label>Username: <input type="text" id="username"></label><br>
+        <label>Email (for recovery): <input type="email" id="email"></label><br>
+        <label>Password/Recovery Code: <input type="password" id="password"></label><br>
+        <button onclick="handleLogin()">Login</button>
+        <button onclick="handleCreateUser()">Create User</button>
+        <button onclick="handleResetPassword()">Reset Password</button>
+    </div>
+    <div id="result" style="margin-top:20px;color:blue;"></div>
+    <div id="resetDiv" style="display:none;margin-top:20px;">
+        <label>New Password: <input type="password" id="newPassword"></label>
+        <button onclick="handleDoResetPassword()">Set New Password</button>
+    </div>
+    <!-- EmailJS SDK -->
+    <script src="https://cdn.jsdelivr.net/npm/emailjs-com@3/dist/email.min.js"></script>
+    <script>
+        // Initialize EmailJS with your public key
+        (function(){
+            emailjs.init('ktMQueyCmofTzd7lV');
+        })();
+
+        function handleCreateUser() {
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const email = document.getElementById('email').value;
+            window.loginSystem.createUser(username, password, email);
+            document.getElementById('result').innerText = 'User created.';
+        }
+        function handleLogin() {
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const res = window.loginSystem.login(username, password);
+            document.getElementById('result').innerText = res.message;
+            if (res.mustResetPassword) {
+                document.getElementById('resetDiv').style.display = 'block';
+            } else {
+                document.getElementById('resetDiv').style.display = 'none';
+            }
+        }
+        function handleResetPassword() {
+            document.getElementById('resetDiv').style.display = 'block';
+        }
+        function handleDoResetPassword() {
+            const username = document.getElementById('username').value;
+            const newPassword = document.getElementById('newPassword').value;
+            const res = window.loginSystem.resetPassword(username, newPassword);
+            document.getElementById('result').innerText = res.message;
+            if (res.success) {
+                document.getElementById('resetDiv').style.display = 'none';
+            }
+        }
+    </script>
+    <!-- EmailJS is fully configured. Recovery codes will be sent to the email provided during user creation. -->
+</body>
+</html>
